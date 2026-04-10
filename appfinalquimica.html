@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio Químico Virtual</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #060d0f;
+    --panel:   #0b1a1e;
+    --border:  #1a3a42;
+    --accent:  #00e5c8;
+    --accent2: #ff7b00;
+    --accent3: #7cf542;
+    --text:    #c8e8ec;
+    --muted:   #4a7a84;
+    --danger:  #ff4466;
+    --warn:    #f5c400;
+    --mono:    'Share Tech Mono', monospace;
+    --display: 'Orbitron', sans-serif;
+    --body:    'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,200,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,200,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,200,.06) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .app {
+    position: relative; z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown .6s ease both;
+  }
+  .logo-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: .7;
+  }
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(18px, 4vw, 32px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--accent) 0%, #00b8a9 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 12px; color: var(--muted); letter-spacing: 1px;
+  }
+
+  /* ── Tab nav ── */
+  .tab-nav {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .tab-nav-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 28px;
+    font-family: var(--display);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .2s, border-color .2s;
+    outline: none;
+    margin-bottom: -1px;
+  }
+  .tab-nav-btn:hover { color: var(--text); }
+  .tab-nav-btn.active {
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Card ── */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 30px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp .5s ease both;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: .4;
+  }
+  .card-title {
+    font-family: var(--display);
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── Inputs ── */
+  .field { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px; font-family: var(--mono);
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    background: rgba(0,0,0,.4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 15px;
+    font-family: var(--mono); font-size: 14px; color: var(--text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,200,.1);
+  }
+  select option { background: #0b1a1e; }
+  .row { display: flex; gap: 14px; }
+  .row .field { flex: 1; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: block; width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, rgba(0,229,200,.15), rgba(0,229,200,.05));
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    font-family: var(--display); font-size: 11px; letter-spacing: 3px;
+    color: var(--accent); cursor: pointer;
+    transition: all .25s; text-transform: uppercase; margin-top: 8px;
+  }
+  .btn:hover {
+    background: rgba(0,229,200,.2);
+    box-shadow: 0 0 24px rgba(0,229,200,.25);
+    transform: translateY(-1px);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn-orange {
+    background: linear-gradient(135deg, rgba(255,123,0,.15), rgba(255,123,0,.05));
+    border-color: var(--accent2); color: var(--accent2);
+  }
+  .btn-orange:hover {
+    background: rgba(255,123,0,.2);
+    box-shadow: 0 0 24px rgba(255,123,0,.25);
+  }
+  .btn-sm {
+    display: inline-block; width: auto;
+    padding: 7px 18px; font-size: 10px; margin-top: 0;
+  }
+
+  /* ── Error / Warning boxes ── */
+  .error-box {
+    background: rgba(255,68,102,.1); border: 1px solid rgba(255,68,102,.4);
+    border-radius: 8px; padding: 11px 15px;
+    color: var(--danger); font-family: var(--mono); font-size: 13px;
+    margin-top: 12px; display: none;
+  }
+  .warn-banner {
+    background: rgba(245,196,0,.08); border: 1px solid rgba(245,196,0,.35);
+    border-radius: 10px; padding: 14px 18px;
+    display: none; align-items: center; justify-content: space-between;
+    gap: 14px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .warn-banner.visible { display: flex; }
+  .warn-banner-text {
+    font-family: var(--mono); font-size: 13px; color: var(--warn);
+    flex: 1; min-width: 200px;
+  }
+  .btn-balance-go {
+    background: rgba(245,196,0,.15); border: 1px solid var(--warn);
+    border-radius: 8px; padding: 8px 18px;
+    font-family: var(--display); font-size: 10px; letter-spacing: 2px;
+    color: var(--warn); cursor: pointer; white-space: nowrap;
+    transition: all .2s; text-transform: uppercase;
+  }
+  .btn-balance-go:hover { background: rgba(245,196,0,.25); }
+
+  /* ── Eq display ── */
+  #eq-display {
+    margin-top: 12px; padding: 11px 15px;
+    background: rgba(0,229,200,.05); border: 1px solid rgba(0,229,200,.15);
+    border-radius: 8px; font-family: var(--mono); font-size: 13px; display: none;
+  }
+  #eq-display .compound {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(0,0,0,.3); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 9px; margin: 3px; font-size: 12px;
+  }
+  #eq-display .coef { color: var(--accent2); font-weight: bold; }
+  #eq-display .formula { color: var(--accent); }
+  #eq-display .arrow { color: var(--muted); font-size: 18px; margin: 0 6px; }
+
+  /* ── Compound grid ── */
+  .compound-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr));
+    gap: 10px; margin-top: 8px;
+  }
+  .compound-btn {
+    background: rgba(0,0,0,.3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    cursor: pointer; transition: all .2s; text-align: center;
+    font-family: var(--mono); font-size: 13px; color: var(--text);
+  }
+  .compound-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .compound-btn.selected-known {
+    border-color: var(--accent2); background: rgba(255,123,0,.1);
+    color: var(--accent2); box-shadow: 0 0 12px rgba(255,123,0,.2);
+  }
+  .compound-btn.selected-unknown {
+    border-color: var(--accent); background: rgba(0,229,200,.1);
+    color: var(--accent); box-shadow: 0 0 12px rgba(0,229,200,.2);
+  }
+  .compound-btn .coef-tag { font-size: 10px; opacity: .6; display: block; margin-bottom: 2px; }
+  .compound-btn .side-tag { font-size: 9px; letter-spacing: 1px; opacity: .5; display: block; margin-top: 4px; }
+  .legend {
+    display: flex; gap: 14px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--muted); font-family: var(--mono);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.known  { background: var(--accent2); }
+  .dot.unknown { background: var(--accent); }
+
+  /* ── Molar table ── */
+  .molar-table {
+    width: 100%; border-collapse: collapse;
+    font-family: var(--mono); font-size: 13px; margin-bottom: 8px;
+  }
+  .molar-table th {
+    text-align: left; color: var(--muted);
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 7px 10px; border-bottom: 1px solid var(--border);
+  }
+  .molar-table td {
+    padding: 8px 10px; border-bottom: 1px solid rgba(26,58,66,.5); vertical-align: middle;
+  }
+  .molar-table tr:last-child td { border-bottom: none; }
+  .molar-table .elem-tag {
+    display: inline-block; background: rgba(0,229,200,.08);
+    border: 1px solid rgba(0,229,200,.2); border-radius: 4px;
+    padding: 1px 7px; color: var(--accent); font-size: 12px;
+  }
+  .molar-table .mass-val { color: var(--accent2); }
+  .molar-table .total-row td {
+    background: rgba(0,229,200,.05); color: var(--accent);
+    font-weight: bold; border-top: 1px solid rgba(0,229,200,.2);
+  }
+
+  /* ── Steps ── */
+  .step { display: flex; gap: 14px; margin-bottom: 16px; align-items: flex-start; }
+  .step-num {
+    flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--display); font-size: 11px; color: var(--accent); margin-top: 2px;
+  }
+  .step-body { flex: 1; }
+  .step-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); font-family: var(--mono); margin-bottom: 6px;
+  }
+  .step-formula {
+    background: rgba(0,0,0,.3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 11px 15px;
+    font-family: var(--mono); font-size: 13px; line-height: 1.7;
+  }
+  .step-formula .hl-orange { color: var(--accent2); }
+  .step-formula .hl-green  { color: var(--accent3); }
+  .step-formula .hl-cyan   { color: var(--accent); }
+  .step-formula .hl-muted  { color: var(--muted); }
+
+  /* ── Answer box ── */
+  .answer-box {
+    background: linear-gradient(135deg, rgba(0,229,200,.08), rgba(0,0,0,0));
+    border: 2px solid var(--accent); border-radius: 12px;
+    padding: 22px 26px; text-align: center;
+    position: relative; overflow: hidden; margin-top: 8px;
+  }
+  .answer-box::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,229,200,.1), transparent 70%);
+  }
+  .answer-label {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); font-family: var(--mono); margin-bottom: 8px;
+  }
+  .answer-formula { font-family: var(--mono); font-size: 16px; color: var(--accent); margin-bottom: 6px; }
+  .answer-value {
+    font-family: var(--display);
+    font-size: clamp(26px, 5vw, 44px); font-weight: 900; color: #fff; letter-spacing: 1px;
+  }
+  .answer-unit { font-size: 18px; color: var(--accent2); margin-left: 5px; }
+  .answer-sub { font-size: 30px; color: var(--muted); font-family: var(--mono); margin-top: 7px; }
+
+  /* ══════════════════════════════════════
+     BALANCEO TAB STYLES
+  ══════════════════════════════════════ */
+  .examples-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 8px;
+    margin-top: 8px;
+  }
+  .ex-btn {
+    background: rgba(0,0,0,.3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 13px;
+    cursor: pointer; transition: all .2s;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    text-align: left;
+  }
+  .ex-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* balance table */
+  .bal-table {
+    width: 100%; border-collapse: collapse;
+    font-family: var(--mono); font-size: 13px;
+  }
+  .bal-table th {
+    text-align: center; color: var(--muted);
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 7px 10px; border-bottom: 1px solid var(--border);
+  }
+  .bal-table td {
+    padding: 8px 10px; border-bottom: 1px solid rgba(26,58,66,.4);
+    text-align: center;
+  }
+  .bal-table tr:last-child td { border-bottom: none; }
+  .bal-table .ok  { color: var(--accent3); }
+  .bal-table .bad { color: var(--danger); }
+
+  .balanced-result {
+    background: linear-gradient(135deg, rgba(124,245,66,.08), rgba(0,0,0,0));
+    border: 2px solid var(--accent3);
+    border-radius: 12px; padding: 22px 26px; text-align: center;
+    position: relative; overflow: hidden; margin-top: 8px;
+  }
+  .balanced-result::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(124,245,66,.08), transparent 70%);
+  }
+  .balanced-eq {
+    font-family: var(--mono);
+    font-size: clamp(14px, 3vw, 20px);
+    color: var(--accent3);
+    word-break: break-all; line-height: 1.6;
+    margin: 8px 0;
+  }
+  .use-btn-wrap {
+    margin-top: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeDown {
+    from { opacity:0; transform: translateY(-20px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(20px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .row { flex-direction: column; }
+    .card { padding: 18px 16px; }
+    .tab-nav-btn { padding: 10px 16px; font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo-tag">⚗ Laboratorio Virtual</div>
+    <h1>QUÍMICA<br>INTERACTIVA</h1>
+    <p class="subtitle">Estequiometría · Balanceo · Pesos atómicos</p>
+  </header>
+
+  <!-- ── Tab navigation ── -->
+  <div class="tab-nav">
+    <button class="tab-nav-btn active" onclick="switchTab('stoich', this)">
+      01 — Estequiometría
+    </button>
+    <button class="tab-nav-btn" id="tab-btn-balance" onclick="switchTab('balance', this)">
+      02 — Balanceo de ecuaciones
+    </button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       TAB 1 — ESTEQUIOMETRÍA
+  ════════════════════════════════════════════════════════ -->
+  <div id="tab-stoich" class="tab-panel active">
+
+    <!-- Banner ecuación no balanceada -->
+    <div class="warn-banner" id="unbalanced-banner">
+      <span class="warn-banner-text">
+        ⚠ La ecuación no está balanceada. ¿Quieres balancearla primero?
+      </span>
+      <button class="btn-balance-go" onclick="irABalanceo()">Balancear →</button>
+    </div>
+
+    <!-- PASO 1 -->
+    <div class="card" style="animation-delay:.1s">
+      <div class="card-title">01 — Ecuación balanceada</div>
+      <div class="field">
+        <label>Ingresa la ecuación balanceada</label>
+        <input type="text" id="eq-input"
+          placeholder="Ej: 2H2 + O2 -> 2H2O  |  CH4 + 2O2 -> CO2 + 2H2O"
+          autocomplete="off">
+      </div>
+      <div id="eq-display"></div>
+      <div id="eq-error" class="error-box"></div>
+      <button class="btn" onclick="parsearEcuacion()">⟳  Analizar Ecuación</button>
+    </div>
+
+    <!-- PASO 2 -->
+    <div class="card" id="step2" style="display:none; animation-delay:.2s">
+      <div class="card-title">02 — Selección de compuestos</div>
+      <div class="legend">
+        <div class="legend-item"><div class="dot known"></div> Conocido</div>
+        <div class="legend-item"><div class="dot unknown"></div> A calcular</div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:10px;">
+        Primero haz clic en el compuesto <span style="color:var(--accent2)">CONOCIDO</span>,
+        luego en el que quieres <span style="color:var(--accent)">CALCULAR</span>:
+      </p>
+      <div class="compound-grid" id="compound-grid"></div>
+      <div id="selection-info" style="margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--muted);min-height:18px;"></div>
+      <div class="row" style="margin-top:14px;">
+        <div class="field">
+          <label>Masa del compuesto conocido</label>
+          <input type="number" id="masa-input" min="0.0001" step="any" placeholder="Ej: 36.0">
+        </div>
+        <div class="field">
+          <label>Unidad de masa</label>
+          <select id="unidad-select">
+            <option value="g">Gramos (g)</option>
+            <option value="kg">Kilogramos (kg)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="calcular()">⟶  Calcular Estequiometría</button>
+      <div id="calc-error" class="error-box"></div>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div id="results" style="display:none;">
+      <div class="card" style="animation-delay:.0s">
+        <div class="card-title">Pesos atómicos y masas molares</div>
+        <div id="molar-tables"></div>
+      </div>
+      <div class="card" style="animation-delay:.1s">
+        <div class="card-title">Procedimiento estequiométrico</div>
+        <div id="steps-container"></div>
+      </div>
+      <div class="card" style="animation-delay:.2s">
+        <div class="card-title">Resultado final</div>
+        <div class="answer-box" id="answer-box"></div>
+      </div>
+    </div>
+
+  </div><!-- /tab-stoich -->
+
+  <!-- ════════════════════════════════════════════════════════
+       TAB 2 — BALANCEO
+  ════════════════════════════════════════════════════════ -->
+  <div id="tab-balance" class="tab-panel">
+
+    <!-- Nota de ecuación recibida -->
+    <div id="received-note" style="display:none; margin-bottom:16px;">
+      <div style="background:rgba(245,196,0,.08);border:1px solid rgba(245,196,0,.3);border-radius:8px;padding:11px 16px;font-family:var(--mono);font-size:12px;color:var(--warn);">
+        ↩ Ecuación recibida desde Estequiometría:
+        <span id="received-eq" style="color:var(--text);margin-left:8px;"></span>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="card" style="animation-delay:.1s">
+      <div class="card-title">01 — Ecuación a balancear</div>
+      <div class="field">
+        <label>Ingresa la ecuación sin balancear</label>
+        <input type="text" id="bal-input"
+          placeholder="Ej: H2 + O2 -> H2O  |  Fe + O2 -> Fe2O3"
+          autocomplete="off">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Coeficiente máximo</label>
+          <input type="number" id="bal-max" value="10" min="2" max="20" style="width:100%">
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end;">
+          <button class="btn btn-orange" style="margin-top:0;" onclick="balancear()">⚖  Balancear</button>
+        </div>
+      </div>
+      <div id="bal-error" class="error-box"></div>
+    </div>
+
+    <!-- Ejemplos -->
+    <div class="card" style="animation-delay:.15s">
+      <div class="card-title">Ejemplos rápidos</div>
+      <div class="examples-grid" id="examples-grid"></div>
+    </div>
+
+    <!-- Resultado del balanceo -->
+    <div id="bal-results" style="display:none;">
+      <div class="card" style="animation-delay:.0s">
+        <div class="card-title">Verificación por elemento</div>
+        <table class="bal-table" id="bal-verify-table">
+          <thead><tr><th>Elemento</th><th>Reactivos</th><th>Productos</th><th>Estado</th></tr></thead>
+          <tbody id="bal-verify-body"></tbody>
+        </table>
+      </div>
+      <div class="card" style="animation-delay:.1s">
+        <div class="card-title">Ecuación balanceada</div>
+        <div class="balanced-result">
+          <div class="answer-label">Resultado</div>
+          <div class="balanced-eq" id="bal-eq-display"></div>
+          <div id="bal-coefs" style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:6px;"></div>
+          <div class="use-btn-wrap">
+            <button class="btn btn-sm" onclick="usarEnEstequiometria()" style="width:auto;">
+              ↗ Usar en Estequiometría
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab-balance -->
+
+</div><!-- /app -->
+
+<script>
+// ════════════════════════════════════════════════════════
+// PESOS ATÓMICOS
+// ════════════════════════════════════════════════════════
+const AW = {
+  H:1.008,He:4.003,Li:6.941,Be:9.012,B:10.811,C:12.011,N:14.007,
+  O:15.999,F:18.998,Ne:20.180,Na:22.990,Mg:24.305,Al:26.982,Si:28.086,
+  P:30.974,S:32.065,Cl:35.453,Ar:39.948,K:39.098,Ca:40.078,Sc:44.956,
+  Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,
+  Cu:63.546,Zn:65.38,Ga:69.723,Ge:72.630,As:74.922,Se:78.971,Br:79.904,
+  Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,Nb:92.906,Mo:95.96,
+  Tc:98,Ru:101.07,Rh:102.91,Pd:106.42,Ag:107.87,Cd:112.41,In:114.82,
+  Sn:118.71,Sb:121.76,Te:127.60,I:126.90,Xe:131.29,Cs:132.91,Ba:137.33,
+  La:138.91,Ce:140.12,Pr:140.91,Nd:144.24,Pm:145,Sm:150.36,Eu:151.96,
+  Gd:157.25,Tb:158.93,Dy:162.50,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,
+  Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,Re:186.21,Os:190.23,Ir:192.22,
+  Pt:195.08,Au:196.97,Hg:200.59,Tl:204.38,Pb:207.2,Bi:208.98,Po:209,
+  At:210,Rn:222,Fr:223,Ra:226,Ac:227,Th:232.04,Pa:231.04,
+  U:238.03,Np:237,Pu:244
+};
+
+// ════════════════════════════════════════════════════════
+// UTILIDADES COMPARTIDAS
+// ════════════════════════════════════════════════════════
+function parseFormula(formula) {
+  const re = /([A-Z][a-z]?)(\d*)/g;
+  const elems = {};
+  let m;
+  while ((m = re.exec(formula)) !== null) {
+    if (!m[1]) continue;
+    const e = m[1], n = parseInt(m[2] || '1');
+    elems[e] = (elems[e] || 0) + n;
+  }
+  return elems;
+}
+
+function parseEquation(raw) {
+  const eq = raw.replace(/\s+/g,'');
+  let sep = '->';
+  if (!eq.includes('->') && eq.includes('=')) sep='=';
+  else if (!eq.includes('->') && eq.includes('→')) sep='→';
+  if (!eq.includes(sep)) throw new Error("Usa '->' como separador. Ej: H2+O2->H2O");
+  const [lhs,rhs] = eq.split(sep);
+  const result = [];
+  const parseSide = (str, side) => {
+    str.split('+').forEach(part => {
+      const m = part.match(/^(\d*)([A-Z].*)$/);
+      if (!m) throw new Error(`Compuesto inválido: "${part}"`);
+      const coef = parseInt(m[1]||'1');
+      const formula = m[2];
+      const elems = parseFormula(formula);
+      if (!Object.keys(elems).length) throw new Error(`Fórmula vacía: "${formula}"`);
+      for (const e of Object.keys(elems)) {
+        if (!AW[e]) throw new Error(`Elemento desconocido: "${e}"`);
+      }
+      result.push({coef, formula, side, elems});
+    });
+  };
+  parseSide(lhs,'reactivo');
+  parseSide(rhs,'producto');
+  return result;
+}
+
+function checkBalance(compounds) {
+  const left={}, right={};
+  compounds.forEach(({coef,elems,side}) => {
+    const t = side==='reactivo' ? left : right;
+    for (const [e,n] of Object.entries(elems)) t[e]=(t[e]||0)+coef*n;
+  });
+  for (const e of new Set([...Object.keys(left),...Object.keys(right)])) {
+    if ((left[e]||0) !== (right[e]||0)) return false;
+  }
+  return true;
+}
+
+function molarMass(elems) {
+  let m=0;
+  for (const [e,n] of Object.entries(elems)) m += AW[e]*n;
+  return m;
+}
+
+function showErr(el, msg) { el.textContent=msg; el.style.display='block'; }
+
+// ════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ════════════════════════════════════════════════════════
+// COMUNICACIÓN ENTRE TABS
+// ════════════════════════════════════════════════════════
+let pendingEquation = '';
+let lastBalancedEq  = '';
+
+function irABalanceo() {
+  const btns = document.querySelectorAll('.tab-nav-btn');
+  switchTab('balance', btns[1]);
+  if (pendingEquation) {
+    document.getElementById('bal-input').value = pendingEquation;
+    const note = document.getElementById('received-note');
+    document.getElementById('received-eq').textContent = pendingEquation;
+    note.style.display='block';
+    pendingEquation='';
+  }
+}
+
+function usarEnEstequiometria() {
+  if (!lastBalancedEq) return;
+  const btns = document.querySelectorAll('.tab-nav-btn');
+  switchTab('stoich', btns[0]);
+  document.getElementById('eq-input').value = lastBalancedEq;
+  document.getElementById('unbalanced-banner').classList.remove('visible');
+  parsearEcuacion();
+}
+
+// ════════════════════════════════════════════════════════
+// TAB 1: ESTEQUIOMETRÍA
+// ════════════════════════════════════════════════════════
+let compuestos = [];
+let selectedKnown = null, selectedUnknown = null;
+
+function renderEqDisplay(compounds) {
+  const disp = document.getElementById('eq-display');
+  let html='<div>'; let prevSide=null;
+  compounds.forEach((c,i) => {
+    if (prevSide && prevSide!==c.side) {
+      html += '<span class="arrow">→</span>';
+    } else if (i>0) {
+      html += '<span style="color:var(--muted);margin:0 4px;font-size:16px;">+</span>';
+    }
+    html += `<span class="compound">
+      <span class="coef">${c.coef>1?c.coef:''}</span>
+      <span class="formula">${c.formula}</span>
+      <span style="font-size:9px;color:var(--muted);margin-left:4px;">[${c.side[0].toUpperCase()}]</span>
+    </span>`;
+    prevSide = c.side;
+  });
+  html += '</div>';
+  disp.innerHTML = html; disp.style.display='block';
+}
+
+function parsearEcuacion() {
+  const raw = document.getElementById('eq-input').value.trim();
+  const errBox = document.getElementById('eq-error');
+  errBox.style.display='none';
+  document.getElementById('results').style.display='none';
+  document.getElementById('step2').style.display='none';
+  document.getElementById('unbalanced-banner').classList.remove('visible');
+
+  if (!raw) { showErr(errBox,'Ingresa una ecuación.'); return; }
+  try {
+    compuestos = parseEquation(raw);
+  } catch(e) { showErr(errBox,'⚠ '+e.message); return; }
+
+  if (!checkBalance(compuestos)) {
+    pendingEquation = raw;
+    document.getElementById('unbalanced-banner').classList.add('visible');
+    showErr(errBox,'⚠ La ecuación no está balanceada. Revisa los coeficientes.');
+    return;
+  }
+
+  renderEqDisplay(compuestos);
+  renderCompoundGrid();
+  selectedKnown=null; selectedUnknown=null;
+  document.getElementById('step2').style.display='block';
+  document.getElementById('selection-info').textContent='Selecciona el compuesto conocido (naranja).';
+  document.getElementById('masa-input').value='';
+}
+
+function renderCompoundGrid() {
+  const grid = document.getElementById('compound-grid');
+  grid.innerHTML='';
+  compuestos.forEach((c,i) => {
+    const btn = document.createElement('div');
+    btn.className='compound-btn'; btn.id=`cbtn-${i}`;
+    btn.innerHTML=`<span class="coef-tag">coef: ${c.coef}</span>${c.formula}<span class="side-tag">${c.side}</span>`;
+    btn.onclick = ()=>selectCompound(i);
+    grid.appendChild(btn);
+  });
+}
+
+function selectCompound(i) {
+  if (selectedKnown===null) {
+    selectedKnown=i;
+    document.getElementById(`cbtn-${i}`).className='compound-btn selected-known';
+    document.getElementById('selection-info').innerHTML=
+      `<span style="color:var(--accent2)">Conocido: ${compuestos[i].formula}</span> · Ahora selecciona el compuesto a calcular.`;
+    return;
+  }
+  if (i===selectedKnown) {
+    document.getElementById(`cbtn-${i}`).className='compound-btn';
+    selectedKnown=null; selectedUnknown=null;
+    document.getElementById('selection-info').textContent='Selecciona el compuesto conocido (naranja).';
+    return;
+  }
+  if (selectedUnknown!==null) document.getElementById(`cbtn-${selectedUnknown}`).className='compound-btn';
+  selectedUnknown=i;
+  document.getElementById(`cbtn-${i}`).className='compound-btn selected-unknown';
+  document.getElementById('selection-info').innerHTML=
+    `<span style="color:var(--accent2)">Conocido: ${compuestos[selectedKnown].formula}</span>  ·  ` +
+    `<span style="color:var(--accent)">Calcular: ${compuestos[i].formula}</span>`;
+}
+
+function calcular() {
+  const errBox = document.getElementById('calc-error');
+  errBox.style.display='none';
+  document.getElementById('results').style.display='none';
+  if (selectedKnown===null)   { showErr(errBox,'Selecciona el compuesto conocido.'); return; }
+  if (selectedUnknown===null) { showErr(errBox,'Selecciona el compuesto a calcular.'); return; }
+  const masaRaw = parseFloat(document.getElementById('masa-input').value);
+  if (!masaRaw||masaRaw<=0)  { showErr(errBox,'Ingresa una masa válida mayor a 0.'); return; }
+  const unidad = document.getElementById('unidad-select').value;
+  const masaGramos = unidad==='kg' ? masaRaw*1000 : masaRaw;
+  const cK=compuestos[selectedKnown], cU=compuestos[selectedUnknown];
+  const mmK=molarMass(cK.elems), mmU=molarMass(cU.elems);
+  const molesK=masaGramos/mmK;
+  const molesU=molesK*(cU.coef/cK.coef);
+  const masaU_g=molesU*mmU;
+  renderMolarTables(cK,cU,mmK,mmU);
+  renderSteps(cK,cU,mmK,mmU,masaRaw,unidad,masaGramos,molesK,molesU,masaU_g);
+  renderAnswer(cU,masaU_g,masaU_g/1000,molesU,unidad);
+  document.getElementById('results').style.display='block';
+  setTimeout(()=>document.getElementById('results').scrollIntoView({behavior:'smooth'}),100);
+}
+
+function renderMolarTables(cK,cU,mmK,mmU) {
+  document.getElementById('molar-tables').innerHTML =
+    buildMolarTable(cK,mmK,'var(--accent2)') + buildMolarTable(cU,mmU,'var(--accent)');
+}
+
+function buildMolarTable(c,mm,color) {
+  let rows='';
+  for (const [e,n] of Object.entries(c.elems)) {
+    const w=AW[e];
+    rows+=`<tr>
+      <td><span class="elem-tag">${e}</span></td>
+      <td style="color:var(--muted)">${w} g/mol</td>
+      <td>× ${n}</td>
+      <td class="mass-val">${(w*n).toFixed(3)} g/mol</td>
+    </tr>`;
+  }
+  return `<div style="margin-bottom:18px;">
+    <div style="font-family:var(--mono);font-size:11px;letter-spacing:2px;color:${color};margin-bottom:8px;">
+      MASA MOLAR — <strong style="font-size:14px">${c.coef>1?c.coef:''}${c.formula}</strong>
+      <span style="color:var(--muted);font-size:10px;margin-left:6px;">[${c.side}]</span>
+    </div>
+    <table class="molar-table"><thead><tr>
+      <th>Elemento</th><th>Peso atómico</th><th>Subíndice</th><th>Contribución</th>
+    </tr></thead><tbody>${rows}
+      <tr class="total-row"><td colspan="3">Masa molar total de ${c.formula}</td>
+      <td>${mm.toFixed(4)} g/mol</td></tr>
+    </tbody></table></div>`;
+}
+
+function renderSteps(cK,cU,mmK,mmU,masaRaw,unidad,masaG,molesK,molesU,masaU_g) {
+  const div=document.getElementById('steps-container');
+  const step=(num,label,html)=>`
+  <div class="step">
+    <div class="step-num">${num}</div>
+    <div class="step-body">
+      <div class="step-label">${label}</div>
+      <div class="step-formula">${html}</div>
+    </div>
+  </div>`;
+  let html='';
+  const convHtml = unidad==='kg'
+    ? `<span class="hl-orange">${masaRaw} kg</span> × <span class="hl-muted">1000 g/kg</span> = <span class="hl-cyan">${masaG.toFixed(4)} g</span>`
+    : `<span class="hl-orange">${masaRaw} g</span> <span class="hl-muted">(ya en gramos)</span>`;
+  html += step('1','Convertir masa a gramos',convHtml);
+  html += step('2',`Moles de ${cK.formula} (conocido)`,
+    `n = masa / Masa molar<br>
+     n = <span class="hl-orange">${masaG.toFixed(4)} g</span> ÷ <span class="hl-green">${mmK.toFixed(4)} g/mol</span><br>
+     n<sub>${cK.formula}</sub> = <span class="hl-cyan">${molesK.toFixed(6)} mol</span>`);
+  html += step('3','Relación estequiométrica',
+    `<span class="hl-muted">De la ecuación:</span>  <span class="hl-orange">${cK.coef} mol ${cK.formula}</span>  ←→  <span class="hl-cyan">${cU.coef} mol ${cU.formula}</span><br><br>
+     n<sub>${cU.formula}</sub> = <span class="hl-orange">${molesK.toFixed(6)}</span> × <span class="hl-green">(${cU.coef}/${cK.coef})</span><br>
+     n<sub>${cU.formula}</sub> = <span class="hl-cyan">${molesU.toFixed(6)} mol</span>`);
+  html += step('4',`Masa de ${cU.formula}`,
+    `masa = moles × Masa molar<br>
+     masa = <span class="hl-orange">${molesU.toFixed(6)} mol</span> × <span class="hl-green">${mmU.toFixed(4)} g/mol</span><br>
+     masa<sub>${cU.formula}</sub> = <span class="hl-cyan">${masaU_g.toFixed(6)} g</span>
+     = <span class="hl-green">${(masaU_g/1000).toFixed(8)} kg</span>`);
+  div.innerHTML=html;
+}
+
+function renderAnswer(cU,masaG,masaKg,moles,unidadOrigen) {
+  document.getElementById('answer-box').innerHTML=`
+    <div class="answer-label">Masa calculada de</div>
+    <div class="answer-formula">${cU.coef>1?cU.coef:''}${cU.formula}  ·  ${cU.side}</div>
+    <div class="answer-value">${masaG.toFixed(4)}<span class="answer-unit">g</span></div>
+    <div style="font-size:14px;color:var(--muted);margin:4px 0;font-family:var(--mono)">≡</div>
+    <div class="answer-value" style="font-size:clamp(16px,3vw,26px)">${masaKg.toFixed(7)}<span class="answer-unit" style="font-size:14px">kg</span></div>
+    <div class="answer-sub">moles obtenidos: ${moles.toFixed(6)} mol</div>`;
+}
+
+document.getElementById('eq-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter') parsearEcuacion();
+});
+
+// ════════════════════════════════════════════════════════
+// TAB 2: BALANCEO (lógica del Python portada a JS)
+// ════════════════════════════════════════════════════════
+
+const EJEMPLOS = [
+  "H2 + O2 -> H2O",
+  "Fe + O2 -> Fe2O3",
+  "CH4 + O2 -> CO2 + H2O",
+  "Al + HCl -> AlCl3 + H2",
+  "C3H8 + O2 -> CO2 + H2O",
+  "KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2",
+];
+
+// Render ejemplos
+(function(){
+  const grid = document.getElementById('examples-grid');
+  EJEMPLOS.forEach(ej => {
+    const btn = document.createElement('div');
+    btn.className = 'ex-btn';
+    btn.textContent = ej;
+    btn.onclick = () => {
+      document.getElementById('bal-input').value = ej;
+      balancear();
+    };
+    grid.appendChild(btn);
+  });
+})();
+
+function parsearEcuacionBal(raw) {
+  const eq = raw.replace(/\s+/g,'');
+  let sep = '->';
+  if (!eq.includes('->') && eq.includes('=')) sep='=';
+  else if (!eq.includes('->') && eq.includes('→')) sep='→';
+  if (!eq.includes(sep)) throw new Error("Usa '->' como separador. Ej: H2+O2->H2O");
+  const [lhs,rhs] = eq.split(sep);
+  const reactivos = lhs.split('+').map(s=>s.replace(/^\d+/,'').trim()).filter(Boolean);
+  const productos  = rhs.split('+').map(s=>s.replace(/^\d+/,'').trim()).filter(Boolean);
+  if (!reactivos.length || !productos.length) throw new Error("Ecuación incompleta.");
+  for (const f of [...reactivos,...productos]) {
+    const elems = parseFormula(f);
+    for (const e of Object.keys(elems)) {
+      if (!AW[e]) throw new Error(`Elemento desconocido: "${e}"`);
+    }
+  }
+  return { reactivos, productos };
+}
+
+function estaBalanceada(reactivos, productos, coefs_r, coefs_p) {
+  const izq={}, der={};
+  reactivos.forEach((f,i)=>{
+    for(const [e,n] of Object.entries(parseFormula(f))) izq[e]=(izq[e]||0)+coefs_r[i]*n;
+  });
+  productos.forEach((f,i)=>{
+    for(const [e,n] of Object.entries(parseFormula(f))) der[e]=(der[e]||0)+coefs_p[i]*n;
+  });
+  const all = new Set([...Object.keys(izq),...Object.keys(der)]);
+  for(const e of all) if((izq[e]||0)!==(der[e]||0)) return false;
+  return true;
+}
+
+function balancearTanteo(reactivos, productos, maxCoef=10) {
+  const nr=reactivos.length, np=productos.length;
+  const n=nr+np;
+  const combo = new Array(n).fill(1);
+  const limit = Math.pow(maxCoef, n);
+  for(let iter=0; iter<limit; iter++) {
+    const coefs_r = combo.slice(0,nr);
+    const coefs_p = combo.slice(nr);
+    if(estaBalanceada(reactivos, productos, coefs_r, coefs_p)) {
+      return { coefs_r, coefs_p };
+    }
+    // odometer increment
+    let pos=n-1;
+    while(pos>=0) {
+      combo[pos]++;
+      if(combo[pos]<=maxCoef) break;
+      combo[pos]=1; pos--;
+    }
+    if(pos<0) break;
+  }
+  return null;
+}
+
+function formatearEcuacion(reactivos, productos, coefs_r, coefs_p) {
+  const lado=(fs,cs)=>fs.map((f,i)=>(cs[i]===1?'':cs[i])+f).join(' + ');
+  return `${lado(reactivos,coefs_r)}  →  ${lado(productos,coefs_p)}`;
+}
+
+function balancear() {
+  const raw = document.getElementById('bal-input').value.trim();
+  const errBox = document.getElementById('bal-error');
+  errBox.style.display='none';
+  document.getElementById('bal-results').style.display='none';
+  document.getElementById('received-note').style.display='none';
+
+  if(!raw){ showErr(errBox,'Ingresa una ecuación.'); return; }
+
+  const maxCoef = parseInt(document.getElementById('bal-max').value)||10;
+  if(maxCoef<2||maxCoef>20){ showErr(errBox,'El coeficiente máximo debe estar entre 2 y 20.'); return; }
+
+  let parsed;
+  try { parsed = parsearEcuacionBal(raw); }
+  catch(e){ showErr(errBox,'⚠ '+e.message); return; }
+
+  const {reactivos, productos} = parsed;
+  const totalComp = reactivos.length + productos.length;
+  if(totalComp > 6 && maxCoef > 8) {
+    showErr(errBox,'⚠ Ecuación compleja. Reducir coeficiente máximo puede acelerar la búsqueda.');
+  }
+
+  const resultado = balancearTanteo(reactivos, productos, maxCoef);
+
+  if(!resultado) {
+    showErr(errBox,`⚠ No se encontró solución con coeficientes ≤ ${maxCoef}. Aumenta el límite o revisa la ecuación.`);
+    return;
+  }
+
+  const {coefs_r, coefs_p} = resultado;
+  const eqBalanceada = formatearEcuacion(reactivos, productos, coefs_r, coefs_p);
+  lastBalancedEq = eqBalanceada;
+
+  // Render tabla de verificación
+  const izq={}, der={};
+  reactivos.forEach((f,i)=>{
+    for(const [e,n] of Object.entries(parseFormula(f))) izq[e]=(izq[e]||0)+coefs_r[i]*n;
+  });
+  productos.forEach((f,i)=>{
+    for(const [e,n] of Object.entries(parseFormula(f))) der[e]=(der[e]||0)+coefs_p[i]*n;
+  });
+  const allElems = [...new Set([...Object.keys(izq),...Object.keys(der)])].sort();
+  let tbody='';
+  allElems.forEach(e=>{
+    const r=izq[e]||0, p=der[e]||0, ok=r===p;
+    tbody+=`<tr>
+      <td><span class="elem-tag" style="font-size:12px;padding:1px 8px;">${e}</span></td>
+      <td style="color:var(--accent2)">${r}</td>
+      <td style="color:var(--accent)">${p}</td>
+      <td class="${ok?'ok':'bad'}">${ok?'✓':'✗'}</td>
+    </tr>`;
+  });
+  document.getElementById('bal-verify-body').innerHTML=tbody;
+
+  // Render ecuación balanceada
+  document.getElementById('bal-eq-display').textContent = eqBalanceada;
+  document.getElementById('bal-coefs').innerHTML =
+    `Reactivos: [${coefs_r.join(', ')}]  &nbsp;·&nbsp;  Productos: [${coefs_p.join(', ')}]`;
+
+  document.getElementById('bal-results').style.display='block';
+  setTimeout(()=>document.getElementById('bal-results').scrollIntoView({behavior:'smooth'}),100);
+}
+
+document.getElementById('bal-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter') balancear();
+});
+</script>
+</body>
+</html>
